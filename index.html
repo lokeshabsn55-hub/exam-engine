@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head><title>Exam Engine</title></head>
+<body>
+  <h1>Physics Test</h1>
+  <div id="questions"></div>
+  <button onclick="submitTest()">Submit test</button>
+  <h2 id="result"></h2>
+
+  <script>
+    async function loadTest() {
+      const response = await fetch("/test");
+      const questions = await response.json();
+      for (const q of questions) {
+        let html = `<h3>${q.id}. ${q.text}</h3>`;
+        for (const option of q.options) {
+          html += `<label><input type="radio" name="${q.id}" value="${option}"> ${option}</label><br>`;
+        }
+        document.getElementById("questions").innerHTML += html;
+      }
+    }
+
+    async function submitTest() {
+      const answers = {};
+      for (const picked of document.querySelectorAll("input:checked")) {
+        answers[picked.name] = picked.value;
+      }
+      const response = await fetch("/submit", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({answers: answers}),
+      });
+      const result = await response.json();
+      document.getElementById("result").textContent = `Score: ${result.score} / ${result.out_of} | Correct: ${result.correct} | Wrong: ${result.wrong} | Skipped: ${result.skipped}`;
+    }
+
+    loadTest();
+  </script>
+</body>
+</html>
