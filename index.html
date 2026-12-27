@@ -1,40 +1,34 @@
 <!DOCTYPE html>
-<html>
-<head><title>Exam Engine</title></head>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exam Engine</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&display=swap">
+  <link rel="stylesheet" href="/static/project.css">
+</head>
 <body>
-  <h1>Physics Test</h1>
-  <div id="questions"></div>
-  <button onclick="submitTest()">Submit test</button>
-  <h2 id="result"></h2>
+  <main class="sheet">
+    <header>
+      <h1>Physics Test</h1>
+      <p>Correct answer +4, wrong answer −1, skipped question 0.</p>
+    </header>
 
-  <script>
-    async function loadTest() {
-      const response = await fetch("/test");
-      const questions = await response.json();
-      for (const q of questions) {
-        let html = `<h3>${q.id}. ${q.text}</h3>`;
-        for (const option of q.options) {
-          html += `<label><input type="radio" name="${q.id}" value="${option}"> ${option}</label><br>`;
-        }
-        document.getElementById("questions").innerHTML += html;
-      }
-    }
+    <div id="questions"></div>
 
-    async function submitTest() {
-      const answers = {};
-      for (const picked of document.querySelectorAll("input:checked")) {
-        answers[picked.name] = picked.value;
-      }
-      const response = await fetch("/submit", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({answers: answers}),
-      });
-      const result = await response.json();
-      document.getElementById("result").textContent = `Score: ${result.score} / ${result.out_of} | Correct: ${result.correct} | Wrong: ${result.wrong} | Skipped: ${result.skipped}`;
-    }
+    <footer>
+      <p id="progress"></p>
+      <button class="submit" onclick="submitTest()">Submit test</button>
+    </footer>
 
-    loadTest();
+    <div role="status">
+      <div id="result" class="result" hidden></div>
+    </div>
+  </main>
+
+  <script src = "static/project.js">
+    
   </script>
 </body>
 </html>
